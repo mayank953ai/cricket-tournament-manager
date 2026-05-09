@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Cricket Tournament Manager"
+version = "1.0.0"
+id = "artifacts/cricket-pwa"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24679
+
+[services.development]
+run = "pnpm --filter @workspace/cricket-pwa run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/cricket-pwa", "run", "build" ]
+publicDir = "artifacts/cricket-pwa/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24679"
+BASE_PATH = "/"

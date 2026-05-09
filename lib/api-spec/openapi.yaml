@@ -1,0 +1,1165 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Cricket Tournament Management API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: teams
+    description: Team management
+  - name: players
+    description: Player management
+  - name: matches
+    description: Match management
+  - name: notifications
+    description: Notification management
+  - name: chat
+    description: Chat channels
+  - name: overview
+    description: Dashboard overview
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  # OVERVIEW
+  /overview/stats:
+    get:
+      operationId: getOverviewStats
+      tags: [overview]
+      summary: Get dashboard overview stats
+      responses:
+        "200":
+          description: Overview stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OverviewStats"
+
+  /overview/points-table:
+    get:
+      operationId: getPointsTable
+      tags: [overview]
+      summary: Get tournament points table
+      responses:
+        "200":
+          description: Points table
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PointsTableEntry"
+
+  # TEAMS
+  /teams:
+    get:
+      operationId: listTeams
+      tags: [teams]
+      summary: List all teams
+      responses:
+        "200":
+          description: List of teams
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Team"
+    post:
+      operationId: createTeam
+      tags: [teams]
+      summary: Create a team
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Team"
+
+  /teams/{teamId}:
+    get:
+      operationId: getTeam
+      tags: [teams]
+      summary: Get team with full squad
+      parameters:
+        - name: teamId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Team with squad
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamWithSquad"
+
+  # PLAYERS
+  /players:
+    get:
+      operationId: listPlayers
+      tags: [players]
+      summary: List all players
+      parameters:
+        - name: teamId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of players
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Player"
+    post:
+      operationId: createPlayer
+      tags: [players]
+      summary: Create a player
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+
+  /players/{playerId}:
+    get:
+      operationId: getPlayer
+      tags: [players]
+      summary: Get player profile with full stats
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Player profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+
+  /players/top-batsmen:
+    get:
+      operationId: getTopBatsmen
+      tags: [players]
+      summary: Get top run scorers
+      responses:
+        "200":
+          description: Top batsmen
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Player"
+
+  /players/top-bowlers:
+    get:
+      operationId: getTopBowlers
+      tags: [players]
+      summary: Get leading wicket takers
+      responses:
+        "200":
+          description: Top bowlers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Player"
+
+  # MATCHES
+  /matches:
+    get:
+      operationId: listMatches
+      tags: [matches]
+      summary: List all matches
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [scheduled, live, completed]
+        - name: teamId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+    post:
+      operationId: createMatch
+      tags: [matches]
+      summary: Create a match
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+
+  /matches/today:
+    get:
+      operationId: getTodayMatches
+      tags: [matches]
+      summary: Get today's matches
+      responses:
+        "200":
+          description: Today's matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+
+  /matches/{matchId}:
+    get:
+      operationId: getMatch
+      tags: [matches]
+      summary: Get match detail with live score, playing XI, over-by-over
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Match detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchDetail"
+
+  /matches/{matchId}/score:
+    patch:
+      operationId: updateMatchScore
+      tags: [matches]
+      summary: Update match score
+      parameters:
+        - name: matchId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScoreUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchDetail"
+
+  # NOTIFICATIONS
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List notification history
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [score_milestone, wicket, match_start, all]
+      responses:
+        "200":
+          description: Notification list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/preferences:
+    get:
+      operationId: getNotificationPreferences
+      tags: [notifications]
+      summary: Get user notification preferences
+      responses:
+        "200":
+          description: Preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPreferences"
+    patch:
+      operationId: updateNotificationPreferences
+      tags: [notifications]
+      summary: Update notification preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationPreferencesUpdate"
+      responses:
+        "200":
+          description: Updated preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPreferences"
+
+  # CHAT
+  /chat/channels:
+    get:
+      operationId: listChatChannels
+      tags: [chat]
+      summary: List chat channels
+      responses:
+        "200":
+          description: Channels
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatChannel"
+
+  /chat/channels/{channelId}/messages:
+    get:
+      operationId: getChannelMessages
+      tags: [chat]
+      summary: Get messages for a channel
+      parameters:
+        - name: channelId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+    post:
+      operationId: sendMessage
+      tags: [chat]
+      summary: Send a chat message
+      parameters:
+        - name: channelId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatMessage"
+
+  /chat/ai-query:
+    post:
+      operationId: aiQuery
+      tags: [chat]
+      summary: Ask the AI assistant a question about live tournament data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiQueryInput"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiAnswer"
+
+  # KANBAN
+  /kanban/cards:
+    get:
+      operationId: listKanbanCards
+      tags: [chat]
+      summary: List all kanban cards
+      responses:
+        "200":
+          description: List of kanban cards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KanbanCard"
+    post:
+      operationId: createKanbanCard
+      tags: [chat]
+      summary: Create a new kanban card
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KanbanCardInput"
+      responses:
+        "201":
+          description: Card created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KanbanCard"
+
+  /kanban/cards/{id}:
+    patch:
+      operationId: updateKanbanCard
+      tags: [chat]
+      summary: Update a kanban card (column, position, or title)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KanbanCardUpdate"
+      responses:
+        "200":
+          description: Updated card
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KanbanCard"
+    delete:
+      operationId: deleteKanbanCard
+      tags: [chat]
+      summary: Delete a kanban card
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    OverviewStats:
+      type: object
+      properties:
+        matchesToday:
+          type: integer
+        totalTeams:
+          type: integer
+        completedMatches:
+          type: integer
+        inProgressMatches:
+          type: integer
+        scheduledMatches:
+          type: integer
+        totalPlayers:
+          type: integer
+        totalMatches:
+          type: integer
+      required:
+        - matchesToday
+        - totalTeams
+        - completedMatches
+        - inProgressMatches
+        - scheduledMatches
+        - totalPlayers
+        - totalMatches
+
+    PointsTableEntry:
+      type: object
+      properties:
+        teamId:
+          type: integer
+        teamName:
+          type: string
+        teamShortName:
+          type: string
+        played:
+          type: integer
+        won:
+          type: integer
+        lost:
+          type: integer
+        tied:
+          type: integer
+        points:
+          type: integer
+        nrr:
+          type: number
+      required:
+        - teamId
+        - teamName
+        - teamShortName
+        - played
+        - won
+        - lost
+        - tied
+        - points
+        - nrr
+
+    Team:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        shortName:
+          type: string
+        city:
+          type: string
+        primaryColor:
+          type: string
+        secondaryColor:
+          type: string
+        captain:
+          type: ["string", "null"]
+        playerCount:
+          type: integer
+      required:
+        - id
+        - name
+        - shortName
+        - city
+        - primaryColor
+        - secondaryColor
+        - playerCount
+
+    TeamWithSquad:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        shortName:
+          type: string
+        city:
+          type: string
+        primaryColor:
+          type: string
+        secondaryColor:
+          type: string
+        captain:
+          type: ["string", "null"]
+        players:
+          type: array
+          items:
+            $ref: "#/components/schemas/Player"
+      required:
+        - id
+        - name
+        - shortName
+        - city
+        - primaryColor
+        - secondaryColor
+        - players
+
+    TeamInput:
+      type: object
+      properties:
+        name:
+          type: string
+        shortName:
+          type: string
+        city:
+          type: string
+        primaryColor:
+          type: string
+        secondaryColor:
+          type: string
+      required:
+        - name
+        - shortName
+        - city
+        - primaryColor
+        - secondaryColor
+
+    Player:
+      type: object
+      properties:
+        id:
+          type: integer
+        teamId:
+          type: integer
+        teamName:
+          type: string
+        teamShortName:
+          type: string
+        name:
+          type: string
+        jerseyNumber:
+          type: integer
+        role:
+          type: string
+          enum: [batsman, bowler, all_rounder, wicket_keeper]
+        battingStyle:
+          type: string
+          enum: [right_hand, left_hand]
+        bowlingStyle:
+          type: ["string", "null"]
+          enum: [right_arm_fast, right_arm_fast_medium, right_arm_medium, right_arm_spin, right_arm_off_spin, right_arm_leg_spin, left_arm_fast, left_arm_fast_medium, left_arm_medium, left_arm_spin, left_arm_orthodox, left_arm_chinaman, null]
+        nationality:
+          type: string
+        runsScored:
+          type: integer
+        wicketsTaken:
+          type: integer
+        matchesPlayed:
+          type: integer
+        battingAverage:
+          type: number
+        strikeRate:
+          type: number
+        highestScore:
+          type: integer
+        fifties:
+          type: integer
+        hundreds:
+          type: integer
+        bowlingAverage:
+          type: ["number", "null"]
+        economyRate:
+          type: ["number", "null"]
+        bestBowling:
+          type: ["string", "null"]
+      required:
+        - id
+        - teamId
+        - teamName
+        - teamShortName
+        - name
+        - jerseyNumber
+        - role
+        - battingStyle
+        - nationality
+        - runsScored
+        - wicketsTaken
+        - matchesPlayed
+        - battingAverage
+        - strikeRate
+        - highestScore
+        - fifties
+        - hundreds
+
+    PlayerInput:
+      type: object
+      properties:
+        teamId:
+          type: integer
+        name:
+          type: string
+        jerseyNumber:
+          type: integer
+        role:
+          type: string
+          enum: [batsman, bowler, all_rounder, wicket_keeper]
+        battingStyle:
+          type: string
+          enum: [right_hand, left_hand]
+        bowlingStyle:
+          type: ["string", "null"]
+        nationality:
+          type: string
+      required:
+        - teamId
+        - name
+        - jerseyNumber
+        - role
+        - battingStyle
+        - nationality
+
+    Match:
+      type: object
+      properties:
+        id:
+          type: integer
+        team1Id:
+          type: integer
+        team1Name:
+          type: string
+        team1ShortName:
+          type: string
+        team2Id:
+          type: integer
+        team2Name:
+          type: string
+        team2ShortName:
+          type: string
+        venue:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [scheduled, live, completed]
+        team1Score:
+          type: ["integer", "null"]
+        team1Wickets:
+          type: ["integer", "null"]
+        team1Overs:
+          type: ["number", "null"]
+        team2Score:
+          type: ["integer", "null"]
+        team2Wickets:
+          type: ["integer", "null"]
+        team2Overs:
+          type: ["number", "null"]
+        result:
+          type: ["string", "null"]
+        tossWinner:
+          type: ["string", "null"]
+        tossDecision:
+          type: ["string", "null"]
+      required:
+        - id
+        - team1Id
+        - team1Name
+        - team1ShortName
+        - team2Id
+        - team2Name
+        - team2ShortName
+        - venue
+        - scheduledAt
+        - status
+
+    MatchDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        team1Id:
+          type: integer
+        team1Name:
+          type: string
+        team1ShortName:
+          type: string
+        team2Id:
+          type: integer
+        team2Name:
+          type: string
+        team2ShortName:
+          type: string
+        venue:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [scheduled, live, completed]
+        team1Score:
+          type: ["integer", "null"]
+        team1Wickets:
+          type: ["integer", "null"]
+        team1Overs:
+          type: ["number", "null"]
+        team2Score:
+          type: ["integer", "null"]
+        team2Wickets:
+          type: ["integer", "null"]
+        team2Overs:
+          type: ["number", "null"]
+        result:
+          type: ["string", "null"]
+        tossWinner:
+          type: ["string", "null"]
+        tossDecision:
+          type: ["string", "null"]
+        team1PlayingXI:
+          type: array
+          items:
+            $ref: "#/components/schemas/Player"
+        team2PlayingXI:
+          type: array
+          items:
+            $ref: "#/components/schemas/Player"
+        overByOver:
+          type: array
+          items:
+            $ref: "#/components/schemas/OverSummary"
+        currentBatsmen:
+          type: array
+          items:
+            $ref: "#/components/schemas/BatsmanInning"
+        currentBowler:
+          type: ["object", "null"]
+          properties:
+            playerId:
+              type: integer
+            playerName:
+              type: string
+            overs:
+              type: number
+            runs:
+              type: integer
+            wickets:
+              type: integer
+      required:
+        - id
+        - team1Id
+        - team1Name
+        - team1ShortName
+        - team2Id
+        - team2Name
+        - team2ShortName
+        - venue
+        - scheduledAt
+        - status
+        - team1PlayingXI
+        - team2PlayingXI
+        - overByOver
+
+    OverSummary:
+      type: object
+      properties:
+        overNumber:
+          type: integer
+        runs:
+          type: integer
+        wickets:
+          type: integer
+        deliveries:
+          type: array
+          items:
+            type: string
+        bowlerName:
+          type: string
+      required:
+        - overNumber
+        - runs
+        - wickets
+        - deliveries
+        - bowlerName
+
+    BatsmanInning:
+      type: object
+      properties:
+        playerId:
+          type: integer
+        playerName:
+          type: string
+        runs:
+          type: integer
+        balls:
+          type: integer
+        fours:
+          type: integer
+        sixes:
+          type: integer
+        strikeRate:
+          type: number
+        isOnStrike:
+          type: boolean
+      required:
+        - playerId
+        - playerName
+        - runs
+        - balls
+        - fours
+        - sixes
+        - strikeRate
+        - isOnStrike
+
+    MatchInput:
+      type: object
+      properties:
+        team1Id:
+          type: integer
+        team2Id:
+          type: integer
+        venue:
+          type: string
+        scheduledAt:
+          type: string
+          format: date-time
+      required:
+        - team1Id
+        - team2Id
+        - venue
+        - scheduledAt
+
+    ScoreUpdate:
+      type: object
+      properties:
+        team1Score:
+          type: ["integer", "null"]
+        team1Wickets:
+          type: ["integer", "null"]
+        team1Overs:
+          type: ["number", "null"]
+        team2Score:
+          type: ["integer", "null"]
+        team2Wickets:
+          type: ["integer", "null"]
+        team2Overs:
+          type: ["number", "null"]
+        status:
+          type: string
+          enum: [scheduled, live, completed]
+        result:
+          type: ["string", "null"]
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [score_milestone, wicket, match_start]
+        title:
+          type: string
+        message:
+          type: string
+        matchId:
+          type: ["integer", "null"]
+        playerId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+        isRead:
+          type: boolean
+      required:
+        - id
+        - type
+        - title
+        - message
+        - createdAt
+        - isRead
+
+    NotificationPreferences:
+      type: object
+      properties:
+        scoreMilestones:
+          type: boolean
+        wicketAlerts:
+          type: boolean
+        matchStartAlerts:
+          type: boolean
+        fiftyAlerts:
+          type: boolean
+        centuryAlerts:
+          type: boolean
+      required:
+        - scoreMilestones
+        - wicketAlerts
+        - matchStartAlerts
+        - fiftyAlerts
+        - centuryAlerts
+
+    NotificationPreferencesUpdate:
+      type: object
+      properties:
+        scoreMilestones:
+          type: boolean
+        wicketAlerts:
+          type: boolean
+        matchStartAlerts:
+          type: boolean
+        fiftyAlerts:
+          type: boolean
+        centuryAlerts:
+          type: boolean
+
+    ChatChannel:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [all_team, management, ai_assistant]
+        description:
+          type: string
+        unreadCount:
+          type: integer
+      required:
+        - id
+        - name
+        - type
+        - description
+        - unreadCount
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        channelId:
+          type: string
+        senderName:
+          type: string
+        senderRole:
+          type: string
+          enum: [player, manager, coach, admin, ai]
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        isAi:
+          type: boolean
+      required:
+        - id
+        - channelId
+        - senderName
+        - senderRole
+        - content
+        - createdAt
+        - isAi
+
+    MessageInput:
+      type: object
+      properties:
+        content:
+          type: string
+        senderName:
+          type: string
+        senderRole:
+          type: string
+      required:
+        - content
+        - senderName
+        - senderRole
+
+    AiQueryInput:
+      type: object
+      properties:
+        question:
+          type: string
+      required:
+        - question
+
+    AiAnswer:
+      type: object
+      properties:
+        answer:
+          type: string
+        relatedData:
+          type: ["object", "null"]
+      required:
+        - answer
+
+    KanbanCard:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        column:
+          type: string
+          enum: [todo, in_progress, done]
+        position:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - column
+        - position
+        - createdAt
+
+    KanbanCardInput:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+
+    KanbanCardUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        column:
+          type: string
+          enum: [todo, in_progress, done]
+        position:
+          type: integer

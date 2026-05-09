@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/command/"
+title = "Cricket Command Center"
+version = "1.0.0"
+id = "artifacts/cricket-command"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/command/" ]
+localPort = 20222
+
+[services.development]
+run = "pnpm --filter @workspace/cricket-command run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/cricket-command", "run", "build" ]
+publicDir = "artifacts/cricket-command/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20222"
+BASE_PATH = "/command/"
